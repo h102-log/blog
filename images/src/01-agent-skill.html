@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>1편 본문 그림: 역할별 Agent와 Skill (720x428, 2배율로 저장)</title>
+<style>
+  html, body { margin: 0; width: 720px; height: 428px; overflow: hidden; }
+  body {
+    background: #0F1218;
+    color: #F3F4F6;
+    font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+    letter-spacing: -0.01em;
+  }
+  .grid {
+    box-sizing: border-box;
+    width: 720px; height: 428px;
+    padding: 28px;
+    display: grid;
+    grid-template-columns: 132px repeat(3, 1fr);
+    grid-template-rows: 52px 66px 92px 58px 104px;
+    column-gap: 12px;
+  }
+  /* 갈래별 카드 배경: 머리글, Agent, Skill 세 줄에 걸친다 */
+  .card {
+    grid-row: 1 / 4;
+    background: #161B23;
+    border: 1px solid #262D39;
+    border-radius: 16px;
+  }
+  .c1 { grid-column: 2; } .c2 { grid-column: 3; } .c3 { grid-column: 4; }
+  .head {
+    grid-row: 1;
+    align-self: center;
+    text-align: center;
+    font-size: 23px; font-weight: 700; color: #20C997;
+  }
+  .cell {
+    margin: 0 10px;
+    align-self: start;
+    background: #1F2531;
+    border-radius: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 23px; font-weight: 600;
+  }
+  .agent { grid-row: 2; height: 54px; }
+  .skill { grid-row: 3; height: 78px; gap: 6px; }
+  .chip {
+    font-size: 18px; font-weight: 700; color: #20C997;
+    background: rgba(32, 201, 151, 0.13);
+    border-radius: 999px; padding: 1px 12px;
+  }
+  /* 왼쪽 줄 이름 */
+  .rl {
+    grid-column: 1;
+    align-self: start;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .rl b { font-size: 25px; font-weight: 800; line-height: 1.2; }
+  .rl span { font-size: 19px; font-weight: 500; color: #9AA4B2; margin-top: 2px; }
+  .rl-agent { grid-row: 2; height: 54px; }
+  .rl-skill { grid-row: 3; height: 78px; }
+  .rl-call {
+    grid-row: 4; align-self: center;
+    font-size: 19px; font-weight: 500; color: #9AA4B2;
+  }
+  /* 각 갈래에서 검증 Agent로 내려가는 화살표 */
+  .arrow {
+    grid-row: 4;
+    justify-self: center; align-self: start;
+    position: relative;
+    width: 2px; height: 36px; margin-top: 6px;
+    background: #5A6474;
+  }
+  .arrow::after {
+    content: ""; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%);
+    border-left: 8px solid transparent; border-right: 8px solid transparent;
+    border-top: 11px solid #5A6474;
+  }
+  .a1 { grid-column: 2; } .a2 { grid-column: 3; } .a3 { grid-column: 4; }
+  /* 컨텍스트를 분리한 검증 Agent: 점선 테두리로 구분 */
+  .verify {
+    grid-row: 5; grid-column: 1 / 5;
+    box-sizing: border-box;
+    border: 2px dashed #20C997;
+    border-radius: 16px;
+    background: rgba(32, 201, 151, 0.06);
+    padding: 0 24px;
+    display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  }
+  .verify .t { display: flex; align-items: center; gap: 12px; font-size: 25px; font-weight: 800; }
+  .verify .t .chip { font-size: 18px; }
+  .verify .d { font-size: 20px; font-weight: 500; color: #C4CBD5; }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <div class="card c1"></div><div class="card c2"></div><div class="card c3"></div>
+
+    <div class="head c1">뷰 템플릿</div>
+    <div class="head c2">백엔드 로직</div>
+    <div class="head c3">SQL</div>
+
+    <div class="rl rl-agent"><b>누가</b><span>역할·범위</span></div>
+    <div class="cell agent c1">변환 Agent</div>
+    <div class="cell agent c2">변환 Agent</div>
+    <div class="cell agent c3">변환 Agent</div>
+
+    <div class="rl rl-skill"><b>어떻게</b><span>절차·규칙</span></div>
+    <div class="cell skill c1">변환 Skill<span class="chip">+ 스크립트</span></div>
+    <div class="cell skill c2">변환 Skill<span class="chip">+ 스크립트</span></div>
+    <div class="cell skill c3">변환 Skill<span class="chip">+ 스크립트</span></div>
+
+    <div class="rl-call">끝나면 호출</div>
+    <div class="arrow a1"></div><div class="arrow a2"></div><div class="arrow a3"></div>
+
+    <div class="verify">
+      <div class="t">검증 Agent<span class="chip">컨텍스트 분리</span></div>
+      <div class="d">골든셋 기준으로 규칙 준수 · 오류 · 누락 확인</div>
+    </div>
+  </div>
+</body>
+</html>
