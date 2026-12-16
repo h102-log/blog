@@ -22,6 +22,14 @@ Start-Process -FilePath $chrome -Wait -WindowStyle Hidden -ArgumentList @(
 
 `images/src/01-agent-skill.html`처럼 레이아웃 폭 720px, 글자 19px 이상으로 만들고, 썸네일과 같은 명령에서 `--force-device-scale-factor=2`와 그림 크기로 바꿔 뽑는다.
 
+## 본문 애니메이션(GIF)
+
+`images/src/02-orchestration.html`처럼 본문 그림과 같은 폭·글자 크기로 만들고, `?from=&count=&step=`으로 열면 프레임을 세로로 쌓아 그리게 한다. 그냥 열면 브라우저에서 재생된다. GIF는 이렇게 뽑는다(이름, 높이, 전체 길이 ms). `images/`에 1.5배율로 저장된다.
+
+```powershell
+python images/src/make-gif.py 02-orchestration 836 17000
+```
+
 ## 프로필
 
 `images/src/profile.html`을 창 크기 `512,512`로 뽑아 `images/profile.png`로 둔다.
