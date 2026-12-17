@@ -35,7 +35,8 @@
   .col { position: absolute; top: 358px; width: 276px; }
   .head { height: 32px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; white-space: nowrap; }
   .card { box-sizing: border-box; height: 112px; margin-bottom: 12px; background: #1F2531; border: 2px solid #1F2531; border-radius: 12px; padding: 14px 16px; }
-  .v .card { background: #111B1F; border: 2px dashed #3A4658; }
+  .v .card { height: 174px; padding: 24px 16px; background: #111B1F; border: 2px dashed #3A4658; }
+  .v .card small { margin-bottom: 0; } .v .card .bar { margin-top: 14px; }
   .card p { margin: 0; display: flex; justify-content: space-between; align-items: center; line-height: 30px; }
   .card b { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
   .card span { font-size: 19px; font-weight: 600; color: #9AA4B2; white-space: nowrap; }
@@ -49,34 +50,35 @@
 </head>
 <body>
 <script>
-// [파일, 시작, 끝, 둘째 줄] · 호출 점이 닿으면 시작하고, 끝나면 보고 점이 메인 대화로 돌아간다
+// [이름, 시작, 끝, 둘째 줄] · 시작보다 CALL만큼 먼저 호출 점이 출발하고, 끝나면 보고 점이 메인 대화로 돌아간다
+// 변환은 한 화면의 세 갈래, 검증은 그 화면을 보는 Agent 둘이다. SQL 검증은 구조 검증이 끝난 뒤에 시작한다
 const CONV = [['NoticeList.jsp', 1400, 4500, '→ notice_list.html'], ['NoticeService.java', 1400, 5600, '→ notice_service.py'], ['Notice.sql', 1400, 3400, '→ notice.sql']];
-const VERI = [['notice_list.html', 10300, 12700, 'NoticeList.jsp와 대조'], ['notice_service.py', 10300, 13700, 'NoticeService.java와 대조'], ['notice.sql', 10300, 11700, 'Notice.sql과 대조']];
+const VERI = [['구조 검증', 10300, 13300, '뷰 · 요청 처리 · 로직', '레거시 원본과 대조'], ['SQL 검증', 14500, 16300, '테이블 · 컬럼 · 조인 조건', '새 테이블 설계와 대조']];
 const CALL = 600, REPORT = 500;                  // 점이 오가는 데 걸리는 시간
 const CONV_CALL = 800, VERI_CALL = 9700;
-const ROUTE = [6600, 8100], CHECK = [8100, 9500], END = 17000;
+const ROUTE = [6600, 8100], CHECK = [8100, 9500], END = 19600;
 const CAPS = [
   [0, '변환 계획서를 읽는다'],
   [800, '변환 Agent를 나눠 동시에 띄운다'],
   [3900, '보고를 받아 진행 상황 파일에 표시한다'],
   [6600, '보고를 모아 공통 라우팅을 등록한다'],
   [8100, '스크립트로 전체를 확인한다'],
-  [9700, '파일마다 검증 Agent를 띄운다'],
-  [12200, '검증 보고서를 모은다'],
-  [14700, '검증 보고서를 사람에게 넘긴다'],
+  [9700, '화면마다 검증 Agent를 띄운다'],
+  [13900, '구조 검증이 끝나면 SQL 검증을 띄운다'],
+  [16800, '검증 보고서를 모아 사람에게 넘긴다'],
 ];
-const TOP = 334, CY = [458, 582, 706];           // 메인 대화 아래 끝, 카드 세 줄의 가운데
+const TOP = 334, CONV_CY = [458, 582, 706], VERI_CY = [489, 675];   // 메인 대화 아래 끝, 변환 카드 셋과 검증 카드 둘의 가운데
 const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 const prog = (t, a, b) => ease(Math.min(1, Math.max(0, (t - a) / (b - a))));
 const bar = p => `<div class="bar"><i style="width:${(p * 100).toFixed(1)}%"></i></div>`;
-const card = (t, [name, a, b, sub], doing) => {
+const card = (t, [name, a, b, ...subs], doing) => {
   const st = t >= b ? 'done' : t >= a ? 'on' : '';
-  return `<div class="card ${st}"><p><b>${name}</b><span>${st === 'done' ? '완료' : st === 'on' ? doing : '대기'}</span></p><small class="${sub[0] === '→' ? 'to' : ''}">${sub}</small>${bar(prog(t, a, b))}</div>`;
+  return `<div class="card ${st}"><p><b>${name}</b><span>${st === 'done' ? '완료' : st === 'on' ? doing : '대기'}</span></p>${subs.map(sub => `<small class="${sub[0] === '→' ? 'to' : ''}">${sub}</small>`).join('')}${bar(prog(t, a, b))}</div>`;
 };
 const step = (no, name, p, label, on) =>
   `<div class="step ${p >= 1 ? 'done' : on ? 'on' : ''}"><em>${no}</em><b>${name}</b>${bar(p)}<span class="n">${label}</span></div>`;
-// 메인 대화에서 카드 세 장으로 갈라지는 선과, 그 위를 오가는 점
-function branch(t, x, agents, call) {
+// 메인 대화에서 카드로 갈라지는 선과, 그 위를 오가는 점
+function branch(t, x, agents, call, CY) {
   const last = Math.max(...agents.map(a => a[2])) + REPORT;
   const on = t >= call && t < last, color = on ? '#20C997' : '#5A6474', rail = x + 14, tip = x + 41;
   const at = (cy, p) => {
@@ -84,11 +86,11 @@ function branch(t, x, agents, call) {
     return d <= down ? [rail, TOP + d] : [rail + d - down, cy];
   };
   const dot = (cy, p, fill) => { const [cx, y] = at(cy, p); return `<circle cx="${cx}" cy="${y}" r="7" fill="${fill}"/>`; };
-  let g = `<path d="M${rail} ${TOP}V${CY[2]}${CY.map(cy => `M${rail} ${cy}H${tip - 10}`).join('')}" stroke="${color}" stroke-width="2" fill="none"/>`;
+  let g = `<path d="M${rail} ${TOP}V${CY[CY.length - 1]}${CY.map(cy => `M${rail} ${cy}H${tip - 10}`).join('')}" stroke="${color}" stroke-width="2" fill="none"/>`;
   g += CY.map(cy => `<path d="M${tip - 11} ${cy - 8}L${tip} ${cy}L${tip - 11} ${cy + 8}Z" fill="${color}"/>`).join('');
   CY.forEach((cy, i) => {
-    const end = agents[i][2];
-    if (t >= call && t < call + CALL) g += dot(cy, prog(t, call, call + CALL), '#20C997');
+    const [, start, end] = agents[i];
+    if (t >= start - CALL && t < start) g += dot(cy, prog(t, start - CALL, start), '#20C997');
     if (t >= end && t < end + REPORT) g += dot(cy, 1 - prog(t, end, end + REPORT), '#6CB6FF');
   });
   return g;
@@ -103,11 +105,11 @@ function frame(t) {
       <div class="cap">${cap}</div>
       ${step(1, '변환', c / 3, c + '/3', t >= CONV_CALL)}
       ${step(2, '라우팅 등록 · 전체 확인', mid, mid >= 1 ? '완료' : t >= ROUTE[0] ? '진행 중' : '대기', t >= ROUTE[0])}
-      ${step(3, '검증', v / 3, v + '/3', t >= VERI_CALL)}
+      ${step(3, '검증', v / 2, v + '/2', t >= VERI_CALL)}
     </div>
-    <svg width="720" height="836">${branch(t, 28, CONV, CONV_CALL)}${branch(t, 372, VERI, VERI_CALL)}</svg>
+    <svg width="720" height="836">${branch(t, 28, CONV, CONV_CALL, CONV_CY)}${branch(t, 372, VERI, VERI_CALL, VERI_CY)}</svg>
     <div class="col" style="left:72px"><div class="head">변환 Agent<span class="chip">갈래마다</span></div>${CONV.map(x => card(t, x, '변환 중')).join('')}</div>
-    <div class="col v" style="left:416px"><div class="head">검증 Agent<span class="chip">파일마다</span></div>${VERI.map(x => card(t, x, '검증 중')).join('')}</div>
+    <div class="col v" style="left:416px"><div class="head">검증 Agent<span class="chip">화면마다</span></div>${VERI.map(x => card(t, x, '검증 중')).join('')}</div>
     <div class="legend"><span><i style="background:#20C997"></i>메인 대화가 호출</span><span><i style="background:#6CB6FF"></i>Agent가 보고</span></div>
   </div>`;
 }

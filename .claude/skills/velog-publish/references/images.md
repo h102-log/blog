@@ -27,7 +27,7 @@ Start-Process -FilePath $chrome -Wait -WindowStyle Hidden -ArgumentList @(
 `images/src/02-orchestration.html`처럼 본문 그림과 같은 폭·글자 크기로 만들고, `?from=&count=&step=`으로 열면 프레임을 세로로 쌓아 그리게 한다. 그냥 열면 브라우저에서 재생된다. GIF는 이렇게 뽑는다(이름, 높이, 전체 길이 ms). `images/`에 1.5배율로 저장된다.
 
 ```powershell
-python images/src/make-gif.py 02-orchestration 836 17000
+python images/src/make-gif.py 02-orchestration 836 19600
 ```
 
 ## 프로필

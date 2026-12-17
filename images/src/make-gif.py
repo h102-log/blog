@@ -1,7 +1,7 @@
 """본문 애니메이션 HTML을 GIF로 저장한다.
 
 HTML은 ?from=<첫 프레임>&count=<개수>&step=<간격 ms> 로 열면 프레임을 세로로 쌓아 그려야 한다.
-사용: python images/src/make-gif.py 02-orchestration 836 17000
+사용: python images/src/make-gif.py 02-orchestration 836 19600
 """
 import subprocess
 import sys
