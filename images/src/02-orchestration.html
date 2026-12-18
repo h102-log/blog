@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2편 본문 그림: 메인 대화의 지휘 (720x836, GIF로 저장)</title>
+<!-- 그냥 열면 재생되고, ?from=0&count=8&step=100 으로 열면 프레임을 세로로 쌓아 그린다 (make-gif.py가 쓴다) -->
+<style>
+  html, body { margin: 0; width: 720px; background: #0F1218; }
+  body {
+    color: #F3F4F6;
+    font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+    letter-spacing: -0.01em;
+  }
+  .wrap { position: relative; box-sizing: border-box; width: 720px; height: 836px; padding: 28px; overflow: hidden; background: #0F1218; }
+
+  .main { box-sizing: border-box; height: 306px; background: #161B23; border: 2px solid #20C997; border-radius: 16px; padding: 18px 20px; }
+  .main .t { height: 36px; display: flex; align-items: center; gap: 12px; }
+  .main .t b { font-size: 25px; font-weight: 800; }
+  .cap { height: 32px; line-height: 32px; margin: 6px 0 12px; font-size: 20px; font-weight: 500; color: #C4CBD5; }
+  .chip { font-size: 19px; font-weight: 700; color: #20C997; background: rgba(32,201,151,.13); border-radius: 999px; padding: 1px 12px; }
+
+  .step { box-sizing: border-box; height: 52px; margin-bottom: 8px; background: #1F2531; border: 2px solid #1F2531; border-radius: 10px; display: flex; align-items: center; padding: 0 16px; }
+  .step.on { border-color: #F2B84B; }
+  .step em { font-style: normal; font-weight: 800; font-size: 20px; color: #20C997; width: 26px; }
+  .step b { font-size: 20px; font-weight: 700; flex: 1; }
+  .step .bar { width: 180px; margin-right: 18px; }
+  .step .n { font-size: 20px; font-weight: 700; width: 72px; text-align: right; color: #9AA4B2; }
+  .step.done .n { color: #20C997; } .step.on .n { color: #F2B84B; }
+
+  .bar { height: 8px; background: #303846; border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #20C997; border-radius: 99px; }
+
+  /* 메인 대화에서 갈라지는 두 가지: 왼쪽 변환, 오른쪽 검증. 둘 사이에는 선이 없다 */
+  svg { position: absolute; left: 0; top: 0; }
+  .col { position: absolute; top: 358px; width: 276px; }
+  .head { height: 32px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; white-space: nowrap; }
+  .card { box-sizing: border-box; height: 112px; margin-bottom: 12px; background: #1F2531; border: 2px solid #1F2531; border-radius: 12px; padding: 14px 16px; }
+  .v .card { height: 174px; padding: 24px 16px; background: #111B1F; border: 2px dashed #3A4658; }
+  .v .card small { margin-bottom: 0; } .v .card .bar { margin-top: 14px; }
+  .card p { margin: 0; display: flex; justify-content: space-between; align-items: center; line-height: 30px; }
+  .card b { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .card span { font-size: 19px; font-weight: 600; color: #9AA4B2; white-space: nowrap; }
+  .card small { display: block; margin-bottom: 9px; font-size: 19px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; color: #9AA4B2; white-space: nowrap; }
+  .card.done small.to { color: #20C997; }
+  .card.on { border-color: #F2B84B; } .card.on span { color: #F2B84B; }
+  .card.done { border-color: #20C997; } .card.done span { color: #20C997; }
+  .legend { position: absolute; left: 28px; right: 28px; top: 784px; display: flex; justify-content: center; gap: 36px; font-size: 19px; font-weight: 500; color: #C4CBD5; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 10px; }
+</style>
+</head>
+<body>
+<script>
+// [이름, 시작, 끝, 둘째 줄] · 시작보다 CALL만큼 먼저 호출 점이 출발하고, 끝나면 보고 점이 메인 대화로 돌아간다
+// 변환은 한 화면의 세 갈래, 검증은 그 화면을 보는 Agent 둘이다. SQL 검증은 구조 검증이 끝난 뒤에 시작한다
+const CONV = [['NoticeList.jsp', 1400, 4500, '→ notice_list.html'], ['NoticeService.java', 1400, 5600, '→ notice_service.py'], ['Notice.sql', 1400, 3400, '→ notice.sql']];
+const VERI = [['구조 검증', 10300, 13300, '뷰 · 요청 처리 · 로직', '레거시 원본과 대조'], ['SQL 검증', 14500, 16300, '테이블 · 컬럼 · 조인 조건', '새 테이블 설계와 대조']];
+const CALL = 600, REPORT = 500;                  // 점이 오가는 데 걸리는 시간
+const CONV_CALL = 800, VERI_CALL = 9700;
+const ROUTE = [6600, 8100], CHECK = [8100, 9500], END = 19600;
+const CAPS = [
+  [0, '변환 계획서를 읽는다'],
+  [800, '변환 Agent를 나눠 동시에 띄운다'],
+  [3900, '보고를 받아 진행 상황 파일에 표시한다'],
+  [6600, '보고를 모아 공통 라우팅을 등록한다'],
+  [8100, '스크립트로 전체를 확인한다'],
+  [9700, '화면마다 검증 Agent를 띄운다'],
+  [13900, '구조 검증이 끝나면 SQL 검증을 띄운다'],
+  [16800, '검증 보고서를 모아 사람에게 넘긴다'],
+];
+const TOP = 334, CONV_CY = [458, 582, 706], VERI_CY = [489, 675];   // 메인 대화 아래 끝, 변환 카드 셋과 검증 카드 둘의 가운데
+const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+const prog = (t, a, b) => ease(Math.min(1, Math.max(0, (t - a) / (b - a))));
+const bar = p => `<div class="bar"><i style="width:${(p * 100).toFixed(1)}%"></i></div>`;
+const card = (t, [name, a, b, ...subs], doing) => {
+  const st = t >= b ? 'done' : t >= a ? 'on' : '';
+  return `<div class="card ${st}"><p><b>${name}</b><span>${st === 'done' ? '완료' : st === 'on' ? doing : '대기'}</span></p>${subs.map(sub => `<small class="${sub[0] === '→' ? 'to' : ''}">${sub}</small>`).join('')}${bar(prog(t, a, b))}</div>`;
+};
+const step = (no, name, p, label, on) =>
+  `<div class="step ${p >= 1 ? 'done' : on ? 'on' : ''}"><em>${no}</em><b>${name}</b>${bar(p)}<span class="n">${label}</span></div>`;
+// 메인 대화에서 카드로 갈라지는 선과, 그 위를 오가는 점
+function branch(t, x, agents, call, CY) {
+  const last = Math.max(...agents.map(a => a[2])) + REPORT;
+  const on = t >= call && t < last, color = on ? '#20C997' : '#5A6474', rail = x + 14, tip = x + 41;
+  const at = (cy, p) => {
+    const down = cy - TOP, d = p * (down + tip - rail - 8);
+    return d <= down ? [rail, TOP + d] : [rail + d - down, cy];
+  };
+  const dot = (cy, p, fill) => { const [cx, y] = at(cy, p); return `<circle cx="${cx}" cy="${y}" r="7" fill="${fill}"/>`; };
+  let g = `<path d="M${rail} ${TOP}V${CY[CY.length - 1]}${CY.map(cy => `M${rail} ${cy}H${tip - 10}`).join('')}" stroke="${color}" stroke-width="2" fill="none"/>`;
+  g += CY.map(cy => `<path d="M${tip - 11} ${cy - 8}L${tip} ${cy}L${tip - 11} ${cy + 8}Z" fill="${color}"/>`).join('');
+  CY.forEach((cy, i) => {
+    const [, start, end] = agents[i];
+    if (t >= start - CALL && t < start) g += dot(cy, prog(t, start - CALL, start), '#20C997');
+    if (t >= end && t < end + REPORT) g += dot(cy, 1 - prog(t, end, end + REPORT), '#6CB6FF');
+  });
+  return g;
+}
+function frame(t) {
+  const marked = list => list.filter(a => t >= a[2] + REPORT).length, c = marked(CONV), v = marked(VERI);
+  const mid = (prog(t, ...ROUTE) + prog(t, ...CHECK)) / 2;
+  const cap = CAPS.filter(x => t >= x[0]).pop()[1];
+  return `<div class="wrap">
+    <div class="main">
+      <div class="t"><b>메인 대화</b><span class="chip">진행 상황 파일</span></div>
+      <div class="cap">${cap}</div>
+      ${step(1, '변환', c / 3, c + '/3', t >= CONV_CALL)}
+      ${step(2, '라우팅 등록 · 전체 확인', mid, mid >= 1 ? '완료' : t >= ROUTE[0] ? '진행 중' : '대기', t >= ROUTE[0])}
+      ${step(3, '검증', v / 2, v + '/2', t >= VERI_CALL)}
+    </div>
+    <svg width="720" height="836">${branch(t, 28, CONV, CONV_CALL, CONV_CY)}${branch(t, 372, VERI, VERI_CALL, VERI_CY)}</svg>
+    <div class="col" style="left:72px"><div class="head">변환 Agent<span class="chip">갈래마다</span></div>${CONV.map(x => card(t, x, '변환 중')).join('')}</div>
+    <div class="col v" style="left:416px"><div class="head">검증 Agent<span class="chip">화면마다</span></div>${VERI.map(x => card(t, x, '검증 중')).join('')}</div>
+    <div class="legend"><span><i style="background:#20C997"></i>메인 대화가 호출</span><span><i style="background:#6CB6FF"></i>Agent가 보고</span></div>
+  </div>`;
+}
+const q = new URLSearchParams(location.search);
+if (q.has('from')) {
+  const from = +q.get('from'), count = +q.get('count'), s = +q.get('step');
+  document.body.innerHTML = Array.from({ length: count }, (_, i) => frame((from + i) * s)).join('');
+} else {
+  const t0 = performance.now();
+  (function tick() { document.body.innerHTML = frame((performance.now() - t0) % END); requestAnimationFrame(tick); })();
+}
+</script>
+</body>
+</html>

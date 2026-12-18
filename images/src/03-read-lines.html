@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>3편 본문 그림: 파일 전체와 필요한 줄 (720x744, GIF로 저장)</title>
+<!-- 그냥 열면 재생되고, ?from=0&count=8&step=100 으로 열면 프레임을 세로로 쌓아 그린다 (make-gif.py가 쓴다) -->
+<style>
+  html, body { margin: 0; width: 720px; background: #0F1218; }
+  body { color: #F3F4F6; font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; letter-spacing: -0.01em; }
+  .wrap { box-sizing: border-box; width: 720px; height: 744px; padding: 28px; overflow: hidden; background: #0F1218; }
+  .p { box-sizing: border-box; height: 334px; margin-bottom: 20px; background: #161B23; border: 2px solid #262D39; border-radius: 16px; padding: 16px 20px; }
+  .p.y { border-color: #F2B84B; } .p.g { border-color: #20C997; }
+  .t { height: 38px; display: flex; align-items: center; justify-content: space-between; }
+  .t b { font-size: 24px; font-weight: 800; }
+  .t span { font-size: 19px; font-weight: 700; border-radius: 999px; padding: 1px 14px; color: #9AA4B2; background: #1F2531; }
+  .y .t span { color: #F2B84B; background: rgba(242,184,75,.13); } .g .t span { color: #20C997; background: rgba(32,201,151,.13); }
+  .cmd { height: 42px; line-height: 42px; margin: 8px 0 14px; padding: 0 14px; border-radius: 8px; background: #0F1218; font-size: 19px; font-weight: 500; color: #C4CBD5; white-space: pre; overflow: hidden; }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 14px; }
+  .f { position: relative; height: 164px; background: #1F2531; border-radius: 8px; }
+  .f i { position: absolute; left: 12px; height: 4px; border-radius: 2px; background: #3A4658; }
+  .f i.y { background: #F2B84B; } .f i.g { background: #20C997; height: 6px; margin-top: -1px; }
+  .n { height: 34px; line-height: 38px; text-align: center; font-size: 19px; font-weight: 600; color: #9AA4B2; white-space: nowrap; letter-spacing: -0.02em; }
+  .n.g { color: #20C997; font-weight: 700; }
+</style>
+</head>
+<body>
+<script>
+const FILES = ['화면', '요청 처리', '로직', '쿼리'];
+const LINES = 20;
+// 가상 코드의 줄 길이. 들여쓰기한 코드처럼 보이게만 한다
+const W = FILES.map((_, f) => Array.from({ length: LINES }, (_, i) => [((i * 7 + f * 3) % 4) * 7, 46 + ((i * 37 + f * 53) % 62)]));
+// 조회 결과로 켜지는 줄: [파일, 그림 속 줄, 줄 번호 표시, 켜지는 시각]. 줄 번호는 본문 예시와 같다
+const HITS = [[0, [13, 14], '212번째 줄', 8000], [1, [5, 6], '48번째 줄', 8600], [2, [8, 9], '95번째 줄', 9200], [3, [8, 9, 12, 13, 16, 17], '130 · 158 · 181', 9800]];
+const SCAN = [1400, 5000], CMD2 = [6000, 7400], END = 14600;
+const A = '@화면  @요청 처리  @로직  @쿼리', B = 'lookup_button.py "공지 관리" "저장"';
+const type = (s, t, a, b) => s.slice(0, Math.round(s.length * Math.min(1, Math.max(0, (t - a) / (b - a)))));
+const file = (f, cls) => `<div class="f">${W[f].map(([x, w], i) => `<i class="${cls(i)}" style="top:${8 + i * 7.6}px;margin-left:${x}px;width:${w}px"></i>`).join('')}</div>`;
+function frame(t) {
+  const read = Math.max(0, (t - SCAN[0]) / (SCAN[1] - SCAN[0])) * 4 * LINES;      // 파일 네 개를 차례로 끝까지 읽는다
+  const one = FILES.map((n, f) => `<div>${file(f, i => f * LINES + i < read ? 'y' : '')}<div class="n">${n}</div></div>`).join('');
+  const two = FILES.map((n, f) => {
+    const [, at, no, when] = HITS[f], on = t >= when;
+    return `<div>${file(f, i => on && at.includes(i) ? 'g' : '')}<div class="n ${on ? 'g' : ''}">${on ? no : n}</div></div>`;
+  }).join('');
+  return `<div class="wrap">
+    <div class="p ${t >= 400 ? 'y' : ''}"><div class="t"><b>파일을 @로 넘기면</b><span>파일 전체를 읽는다</span></div><div class="cmd">${type(A, t, 400, 1200)}</div><div class="cols">${one}</div></div>
+    <div class="p ${t >= CMD2[0] ? 'g' : ''}"><div class="t"><b>코드맵으로 위치를 찾으면</b><span>필요한 줄만 읽는다</span></div><div class="cmd">${type(B, t, ...CMD2)}</div><div class="cols">${two}</div></div>
+  </div>`;
+}
+const q = new URLSearchParams(location.search);
+if (q.has('from')) {
+  const from = +q.get('from'), count = +q.get('count'), s = +q.get('step');
+  document.body.innerHTML = Array.from({ length: count }, (_, i) => frame((from + i) * s)).join('');
+} else {
+  const t0 = performance.now();
+  (function tick() { document.body.innerHTML = frame((performance.now() - t0) % END); requestAnimationFrame(tick); })();
+}
+</script>
+</body>
+</html>
