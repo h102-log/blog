@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>역할 실험 글 본문 그림: 과제별로 늘어난 출력 토큰 (720x480, 2배율로 저장)</title>
+<style>
+  html, body { margin: 0; width: 720px; height: 480px; overflow: hidden; background: #0F1218; }
+  text { font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .task { font-size: 21px; font-weight: 700; fill: #F3F4F6; }
+  .value { font-size: 19px; font-weight: 600; fill: #F3F4F6; }
+  .note { font-size: 19px; font-weight: 500; fill: #C4CBD5; }
+</style>
+</head>
+<body>
+<svg id="c" width="720" height="480" viewBox="0 0 720 480" role="img"></svg>
+<script>
+// 역할 없음과 견준 출력 토큰의 증가율(%). 과제와 조건마다 20번의 평균으로 셈했다
+const ARMS = [['전문가 역할', '#8B7CF0'], ['엉뚱한 역할', '#D08A1D'], ['방법 지시', '#12B886']];
+const TASKS = [['버그 수정', [5.4, 3.9, 77.9]], ['SQL 작성', [1.7, 2.8, 4.9]], ['코드 리뷰', [12.9, 12.7, 20.1]], ['설계 점검', [7.5, 2.6, 9.2]]];
+const L = 128, R = 632, TOP = 100, BAND = 94, H = 22, GAP = 4, MAX = 80;
+const w = v => (R - L) * v / MAX;
+let s = `<text class="note" x="24" y="32">역할 없음보다 늘어난 출력 토큰</text>`, lx = 24;
+for (const [name, color] of ARMS) { s += `<rect x="${lx}" y="51" width="16" height="16" rx="4" fill="${color}"/><text class="note" x="${lx + 24}" y="66">${name}</text>`; lx += 154; }
+TASKS.forEach(([task, values], i) => {
+  const y0 = TOP + i * BAND;
+  s += `<text class="task" x="${L - 16}" y="${y0 + (H * 3 + GAP * 2) / 2 + 7}" text-anchor="end">${task}</text>`;
+  values.forEach((v, j) => {
+    const y = y0 + j * (H + GAP), b = w(v), r = 4;
+    s += `<path d="M${L} ${y}h${b - r}a${r} ${r} 0 0 1 ${r} ${r}v${H - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${r - b}z" fill="${ARMS[j][1]}"/><text class="value" x="${L + b + 9}" y="${y + 18}">${v.toFixed(1)}%</text>`;
+  });
+});
+s += `<line x1="${L}" x2="${L}" y1="${TOP - 6}" y2="${TOP + 3 * BAND + 80}" stroke="#3A4658"/>`;
+document.getElementById('c').innerHTML = s;
+</script>
+</body>
+</html>
